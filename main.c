@@ -2,12 +2,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 // Function declarations
 void displayMenu();
 void suspiciousMessageAnalyzer();
 void learnAboutScams();
 void cyberSafetyTips();
+int getValidAnswer();
 void runQuiz(int visitedAnalyzer, int visitedScams, int visitedTips);
 
 
@@ -78,25 +80,92 @@ void displayMenu()
 }
 
 // Topic 1
-void suspiciousMessageAnalyzer()
-{
+
+void suspiciousMessageAnalyzer() {
 
     char message[500];
-    int suspiciousScore = 0;
+    char lowerMessage[500];
+
+    int suspiciousFound = 0;
+
+    char *suspiciousWords[] = {
+        "otp",
+        "share otp",
+        "password",
+        "pin",
+        "urgent",
+        "immediately",
+        "hurry",
+        "lottery",
+        "prize",
+        "click here",
+        "bank details",
+        "account blocked",
+        "verify account"
+    };
+
+    int totalWords = sizeof(suspiciousWords) / sizeof(suspiciousWords[0]);
 
     printf("\n===== SUSPICIOUS MESSAGE ANALYZER =====\n");
 
-    printf("\nThis feature helps students identify");
-    printf("\npotentially suspicious messages.");
+    // Existing educational information
+    printf("\nThis feature helps students identify\n");
+    printf("potentially suspicious messages.\n\n");
 
-    printf("\n\nWarning signs include:");
-    printf("\n- Unknown links");
-    printf("\n- Unexpected prize notifications");
-    printf("\n- Urgent requests");
-    printf("\n- Requests for OTP or passwords");
+    printf("Warning signs include:\n");
+    printf("- Unknown links\n");
+    printf("- Unexpected prize notifications\n");
+    printf("- Urgent requests\n");
+    printf("- Requests for OTP or passwords\n");
 
-    getchar();
+    // Ask user to enter a message
+    printf("\n----------------------------------------\n");
+    printf("Enter the message you want to analyze:\n");
+
+    getchar(); // Clear leftover newline from menu input
+
+    fgets(message, sizeof(message), stdin);
+
+    // Remove newline
+    message[strcspn(message, "\n")] = '\0';
+
+    // Convert message to lowercase
+    strcpy(lowerMessage, message);
+
+    for (int i = 0; lowerMessage[i] != '\0'; i++) {
+        lowerMessage[i] = tolower((unsigned char)lowerMessage[i]);
+    }
+
+    printf("\n===== MESSAGE ANALYSIS =====\n");
+
+    // Check for suspicious keywords
+    for (int i = 0; i < totalWords; i++) {
+
+        if (strstr(lowerMessage, suspiciousWords[i]) != NULL) {
+
+            printf("[!] Suspicious indicator found: %s\n",
+                   suspiciousWords[i]);
+
+            suspiciousFound = 1;
+        }
+    }
+
+    // Final result
+    printf("\n===== ANALYSIS RESULT =====\n");
+
+    if (suspiciousFound == 1) {
+        printf("WARNING! SUSPICIOUS MESSAGE DETECTED!\n");
+        printf("Do not share personal information or OTPs.\n");
+        printf("Verify the sender before taking any action.\n");
+    }
+    else {
+        printf("No known suspicious indicators detected.\n");
+        printf("Still be careful before trusting the message.\n");
+    }
+
+    printf("========================================\n");
 }
+
 
 // Topic 2
 void learnAboutScams()
@@ -137,6 +206,28 @@ void cyberSafetyTips()
 }
 
 
+int getValidAnswer() {
+    int answer;
+    
+    while (1) {
+        printf("Your answer (1-4): ");
+
+        if (scanf("%d", &answer) != 1) {
+            printf("Invalid input! Please enter a number.\n");
+
+            // Clear invalid input
+            while (getchar() != '\n');
+        }
+        else if (answer < 1 || answer > 4) {
+            printf("Please select an option between 1 and 4.\n");
+        }
+        else {
+            return answer;
+        }
+    }
+}
+
+
 void runQuiz(int visitedAnalyzer, int visitedScams, int visitedTips) {
 
     int answer;
@@ -154,44 +245,54 @@ void runQuiz(int visitedAnalyzer, int visitedScams, int visitedTips) {
 
         totalQuestions++;
 
-        printf("\n1. Which of these is a warning sign of a scam?\n");
+        printf("\nQ. Which of these is a warning sign of a scam?\n");
         printf("1. A message from your college email\n");
         printf("2. A message asking for your OTP\n");
         printf("3. A normal class reminder\n");
         printf("4. A message from a known friend\n");
-        printf("Your answer: ");
-        scanf("%d", &answer);
+
+        answer = getValidAnswer();
 
         if (answer == 2) {
             score++;
+            printf("Correct! Well done.\n");
+        }
+        else {
+            printf("Incorrect! The correct answer was 2.\n");
         }
 
         totalQuestions++;
 
-        printf("\n2. What should you do before clicking an unknown link?\n");
+        printf("\nQ. What should you do before clicking an unknown link?\n");
         printf("1. Click it immediately\n");
         printf("2. Share it with friends\n");
         printf("3. Verify the sender and link\n");
         printf("4. Enter your password\n");
-        printf("Your answer: ");
-        scanf("%d", &answer);
+        answer = getValidAnswer();
 
         if (answer == 3) {
             score++;
+            printf("Correct! Well done.\n");
+        }
+        else {
+            printf("Incorrect! The correct answer was 2.\n");
         }
 
         totalQuestions++;
 
-        printf("\n3. A message says you won a prize you never entered for. What should you do?\n");
+        printf("\nQ. A message says you won a prize you never entered for. What should you do?\n");
         printf("1. Share your bank details\n");
         printf("2. Pay a processing fee\n");
         printf("3. Ignore it and verify independently\n");
         printf("4. Forward it to everyone\n");
-        printf("Your answer: ");
-        scanf("%d", &answer);
+        answer = getValidAnswer();
 
         if (answer == 3) {
             score++;
+            printf("Correct! Well done.\n");
+        }
+        else {
+            printf("Incorrect! The correct answer was 2.\n");
         }
     }
 
@@ -202,44 +303,53 @@ void runQuiz(int visitedAnalyzer, int visitedScams, int visitedTips) {
 
         totalQuestions++;
 
-        printf("\n4. What is phishing?\n");
+        printf("\nQ. What is phishing?\n");
         printf("1. A computer game\n");
         printf("2. A technique used to steal sensitive information\n");
         printf("3. A type of antivirus\n");
         printf("4. A programming language\n");
-        printf("Your answer: ");
-        scanf("%d", &answer);
+        answer = getValidAnswer();
 
         if (answer == 2) {
             score++;
+            printf("Correct! Well done.\n");
+        }
+        else {
+            printf("Incorrect! The correct answer was 2.\n");
         }
 
         totalQuestions++;
 
-        printf("\n5. What is a common goal of UPI scams?\n");
+        printf("\nQ. What is a common goal of UPI scams?\n");
         printf("1. To improve internet speed\n");
         printf("2. To steal money or sensitive information\n");
         printf("3. To update your phone\n");
         printf("4. To install games\n");
-        printf("Your answer: ");
-        scanf("%d", &answer);
+        answer = getValidAnswer();
 
         if (answer == 2) {
             score++;
+            printf("Correct! Well done.\n");
+        }
+        else {
+            printf("Incorrect! The correct answer was 2.\n");
         }
 
         totalQuestions++;
 
-        printf("\n6. What is identity theft?\n");
+        printf("\nQ. What is identity theft?\n");
         printf("1. Using someone's personal information without permission\n");
         printf("2. Changing your profile picture\n");
         printf("3. Creating a new email account\n");
         printf("4. Updating your password\n");
-        printf("Your answer: ");
-        scanf("%d", &answer);
+        answer = getValidAnswer();
 
         if (answer == 1) {
             score++;
+            printf("Correct! Well done.\n");
+        }
+        else {
+            printf("Incorrect! The correct answer was 2.\n");
         }
     }
 
@@ -250,44 +360,53 @@ void runQuiz(int visitedAnalyzer, int visitedScams, int visitedTips) {
 
         totalQuestions++;
 
-        printf("\n7. Which password is the strongest?\n");
+        printf("\nQ. Which password is the strongest?\n");
         printf("1. 123456\n");
         printf("2. password\n");
         printf("3. Purv123\n");
         printf("4. T9#kL2@pQ7!\n");
-        printf("Your answer: ");
-        scanf("%d", &answer);
+        answer = getValidAnswer();
 
         if (answer == 4) {
             score++;
+            printf("Correct! Well done.\n");
+        }
+        else {
+            printf("Incorrect! The correct answer was 2.\n");
         }
 
         totalQuestions++;
 
-        printf("\n8. Why should you enable two-factor authentication?\n");
+        printf("\nQ. Why should you enable two-factor authentication?\n");
         printf("1. It makes your phone faster\n");
         printf("2. It adds an extra layer of account security\n");
         printf("3. It removes all viruses\n");
         printf("4. It increases storage\n");
-        printf("Your answer: ");
-        scanf("%d", &answer);
+        answer = getValidAnswer();
 
         if (answer == 2) {
             score++;
+            printf("Correct! Well done.\n");
+        }
+        else {
+            printf("Incorrect! The correct answer was 2.\n");
         }
 
         totalQuestions++;
 
-        printf("\n9. What should you do when using public Wi-Fi?\n");
+        printf("\nQ. What should you do when using public Wi-Fi?\n");
         printf("1. Access banking websites freely\n");
         printf("2. Share your passwords\n");
         printf("3. Avoid sensitive transactions on unsecured networks\n");
         printf("4. Disable all security settings\n");
-        printf("Your answer: ");
-        scanf("%d", &answer);
+        answer = getValidAnswer();
 
-        if (answer == 3) {
+        if (answer == 2) {
             score++;
+            printf("Correct! Well done.\n");
+        }
+        else {
+            printf("Incorrect! The correct answer was 2.\n");
         }
     }
 
@@ -301,8 +420,25 @@ void runQuiz(int visitedAnalyzer, int visitedScams, int visitedTips) {
     printf("Incorrect Answers: %d\n", totalQuestions - score);
 
     if (totalQuestions > 0) {
-        printf("Final Score: %.2f%%\n",
-               (score * 100.0) / totalQuestions);
+
+            float percentage = (score * 100.0) / totalQuestions;
+
+            printf("Final Score: %.2f%%\n", percentage);
+
+            printf("\nPerformance: ");
+
+            if (percentage >= 90) {
+                printf("Excellent! You are a Cyber Safety Champion!\n");
+            }
+            else if (percentage >= 70) {
+                printf("Good Job! You have a strong understanding.\n");
+            }
+            else if (percentage >= 50) {
+                printf("Keep Practising! You are making progress.\n");
+            }
+            else {
+                printf("Needs Improvement. Keep learning about cyber safety!\n");
+            }
     }
 
     printf("====================================\n");
